@@ -7,7 +7,7 @@ ops lead asks every week:
 - Where are we over plan?
 - What did this sprint cost?
 
-It's the cost source for the [Burndown Report](../burndown-report), so a team
+It's the cost source for [Throughline PM-Tool](https://github.com/terryjteng/PM-Tool), so a team
 sees work burned and money burned side by side.
 
 Built by Terry Teng as a product-management portfolio piece. React + Vite on
@@ -56,6 +56,11 @@ npm test
 2. **Upstash for Redis** (Vercel → Storage → Marketplace). Without it the API runs on in-memory demo storage.
 3. `WRITE_API_KEY`: required for writes. Enter it in Settings → Sync to edit the hosted data yourself.
 4. `ALLOWED_ORIGINS`: the Prism and burn-down URLs, so their browsers can read the API.
+   The PM tool's deployed origin must be included here before its browser can load sprint costs.
+
+## Connect the PM tool
+
+In Throughline, open **Settings → Sprint cost feed** for a project, enter this app's deployed site origin, and optionally enter the matching Finance project name. The PM tool then reads the sprint's cumulative planned and actual spend from the read-only `sprint-cost` endpoint. It does not need a Finance write key.
 
 ## API
 
