@@ -16,14 +16,12 @@ export default function Sprints({ data, actions }) {
   const cost = useMemo(() => (selected ? sprintCost(data, { start: selected.start, end: selected.end, project: selected.project, asOf: today }) : null), [data, selected, today]);
   const all = useMemo(() => sprints.map((s) => ({ ...s, cost: sprintCost(data, { start: s.start, end: s.end, project: s.project, asOf: today }) })), [data, sprints, today]);
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
-
   return (
     <>
       <div className="grid grid-3">
-        <Card className="span-2" title="Sprint spend" sub="Cost of each sprint window against its pro-rated monthly budget. The PM tracker's burn-down reads these same numbers.">
+        <Card className="span-2" title="Sprint spend" sub="Cost of each sprint against its share of the monthly budget. The burndown in Projects shows the same numbers.">
           {all.length === 0 ? (
-            <div className="empty">No sprints yet. Add one on the right, or let the PM tracker push its sprints here.</div>
+            <div className="empty">No sprints yet. Add one on the right, or plan one in Projects.</div>
           ) : (
             <div className="table-wrap">
               <table className="data">
@@ -55,7 +53,7 @@ export default function Sprints({ data, actions }) {
                         <StatusPill status={s.cost.status} />
                       </td>
                       <td>
-                        <button
+                        {s.source !== 'projects' && <button
                           className="btn btn-ghost btn-sm"
                           aria-label={`Remove ${s.name}`}
                           onClick={(e) => {
@@ -64,7 +62,7 @@ export default function Sprints({ data, actions }) {
                           }}
                         >
                           ✕
-                        </button>
+                        </button>}
                       </td>
                     </tr>
                   ))}
@@ -112,11 +110,7 @@ export default function Sprints({ data, actions }) {
             </button>
           </form>
           <p className="small muted" style={{ marginTop: 12 }}>
-            PM tracker endpoint:
-            <br />
-            <code style={{ fontFamily: 'var(--mono)', fontSize: 11, wordBreak: 'break-all' }}>
-              {origin}/api/finance?view=sprint-cost&start=…&end=…
-            </code>
+            Sprints planned in Projects appear here on their own. Add a window to cost any other stretch of work.
           </p>
         </Card>
       </div>
