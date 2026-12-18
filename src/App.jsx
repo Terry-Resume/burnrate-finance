@@ -14,8 +14,8 @@ const PAGES = [
   { id: 'variance', label: 'Budget vs actual', icon: '⇅', title: 'Budget vs actual', sub: 'Where spend is landing against plan', comp: BudgetVsActual, filter: true },
   { id: 'transactions', label: 'Transactions', icon: '≡', title: 'Transactions', sub: 'Every dollar in and out', comp: Transactions, filter: true },
   { id: 'budget', label: 'Budget', icon: '▦', title: 'Budget', sub: 'Monthly plan by project and category', comp: Budget },
-  { id: 'sprints', label: 'Sprints', icon: '⟲', title: 'Sprint spend', sub: 'What each sprint cost — feeds the PM burn-down', comp: Sprints },
-  { id: 'settings', label: 'Settings', icon: '⚙', title: 'Settings', sub: 'Cash balance, sync and backups', comp: Settings },
+  { id: 'sprints', label: 'Sprints', icon: '⟲', title: 'Sprint spend', sub: 'What each sprint cost, with dates from Projects', comp: Sprints },
+  { id: 'settings', label: 'Settings', icon: '⚙', title: 'Settings', sub: 'Cash balance and backups', comp: Settings },
 ];
 
 function useHashRoute() {
@@ -29,36 +29,12 @@ function useHashRoute() {
   return [route, (r) => (window.location.hash = `#/${r}`)];
 }
 
-function useTheme() {
-  const [theme, setTheme] = useState(() => {
-    try {
-      return localStorage.getItem('pmsuite.theme') || 'system';
-    } catch {
-      return 'system';
-    }
-  });
-  useEffect(() => {
-    if (theme === 'system') document.documentElement.removeAttribute('data-theme');
-    else document.documentElement.setAttribute('data-theme', theme);
-    try {
-      localStorage.setItem('pmsuite.theme', theme);
-    } catch {
-      /* ignore */
-    }
-  }, [theme]);
-  return [theme, setTheme];
-}
-
 export default function App() {
   const [route, go] = useHashRoute();
-  const [theme, setTheme] = useTheme();
   const [project, setGame] = useState('All');
-  const { data, sync, actions } = useFinanceData();
+  const { data, actions } = useFinanceData();
   const page = PAGES.find((p) => p.id === route) || PAGES[0];
   const Page = page.comp;
-
-  const syncLabel = { loading: 'Connecting…', saving: 'Saving…', synced: 'Synced', offline: 'Local only', error: 'Not synced' }[sync.state];
-  const syncColor = sync.state === 'synced' ? 'var(--good)' : sync.state === 'saving' || sync.state === 'loading' ? 'var(--warning)' : 'var(--serious)';
 
   return (
     <div className="shell">
@@ -78,34 +54,9 @@ export default function App() {
             {p.label}
           </button>
         ))}
-        <div className="sidebar-foot">
-          <span className="row" title={sync.message}>
-            <i className="dot" style={{ background: syncColor }} /> {syncLabel}
-          </span>
-          <select className="select" value={theme} onChange={(e) => setTheme(e.target.value)} aria-label="Theme" style={{ background: 'var(--navy-2)', color: '#c9cbe6', border: 0 }}>
-            <option value="system">System theme</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
-        </div>
       </nav>
 
       <main className="main">
-        {data.demo && (
-          <div className="banner no-print">
-            <span>
-              <b>Demo data</b> for Acme Labs, a fictional startup. Explore freely — or clear it, enter a cash balance and budgets, and import a bank CSV to use your own numbers.
-            </span>
-            <span className="row">
-              <button className="btn btn-sm" onClick={() => go('settings')}>
-                Set up
-              </button>
-              <button className="btn btn-sm" onClick={() => confirm('Remove all demo data and start empty?') && actions.clearDemo()}>
-                Clear demo data
-              </button>
-            </span>
-          </div>
-        )}
         <header className="page-head">
           <div>
             <h1 className="page-title">{page.title}</h1>
@@ -120,7 +71,7 @@ export default function App() {
             </div>
           )}
         </header>
-        <Page data={data} project={project} sync={sync} actions={actions} />
+        <Page data={data} project={project} actions={actions} />
       </main>
     </div>
   );

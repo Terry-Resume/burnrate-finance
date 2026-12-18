@@ -1,17 +1,8 @@
-# Burnrate — burn, runway and budget-vs-actual for early-stage teams
+# Finance
 
-Burnrate answers the three money questions a small company's founder or
-ops lead asks every week:
+**Live: [terry-resume.github.io/burnrate-finance](https://terry-resume.github.io/burnrate-finance/)**
 
-- How long does our cash last?
-- Where are we over plan?
-- What did this sprint cost?
-
-It's the cost source for [Throughline PM-Tool](https://github.com/terryjteng/PM-Tool), so a team
-sees work burned and money burned side by side.
-
-Built by Terry Teng as a product-management portfolio piece. React + Vite on
-Vercel; the demo uses a fictional startup, **Acme Labs**, with four projects.
+Burn, runway and budget against actual spend for a small studio. Built by Terry Teng as a product management portfolio piece. All numbers are fictional.
 
 ## The problem
 
@@ -28,8 +19,7 @@ Runway gets computed in a hurry before an investor meeting, often wrongly:
 - **The current month is always pro-rated.** On the 8th of a 31-day month, a $9,310 budget compares as $2,403 to date. Every budget comparison in the app uses the same rule, so the month-to-date tile and the "needs attention" list can't disagree.
 - **Sprint status is pace, not total.** Mid-sprint, spend compares with the plan *to date*. $738 of a $1,734 sprint sounds fine until you see it's day 4 of 14.
 - **Runway is company-wide even when filtered.** Cash isn't split by project, so filtering to one project still reports the company runway rather than inventing a per-project balance.
-- **One calculation module.** `src/lib/finance.js` serves both the UI and the API, so a number on screen and the same number pulled by another tool can't drift apart (16 unit tests).
-- **Demo mode is safe to share.** With `WRITE_API_KEY` set, visitors can change anything, but their edits stay in their own browser and the hosted demo data stays clean.
+- **One calculation module.** `src/lib/finance.js` serves both the screens and the other apps, so a number on screen and the same number pulled by another tool can't drift apart (16 unit tests).
 
 ## What's in it
 
@@ -40,42 +30,29 @@ Runway gets computed in a hurry before an investor meeting, often wrongly:
 | **Transactions** | Add and re-tag income and expenses, search and filter, bank/card CSV import with automatic column matching (signed and unsigned exports) |
 | **Budget** | Monthly grid (category × project), planned income, copy last month, repeat forward |
 | **Sprints** | Each sprint's cost vs its pro-rated budget, pace to date, cumulative spend vs plan |
-| **Settings** | Cash balance, sync, JSON backup/restore, demo data on/off |
+| **Settings** | Cash balance, backup and restore |
+
+## What it shares
+
+- Projects reads sprint cost from here for its burndown view
+- Analytics charts the same transactions
+- Projects and games are the ones in Projects
+
+## How the apps share data
+
+This is one of twelve apps for Lantern Row Games, a fictional studio. They are all published under one address, so they share storage in the visitor’s browser. `studio/` answers `fetch('/api/…')` calls from that storage and tells every open tab when something changes. There is no server and no sign-in. Each visitor has their own copy of the data, and “Reset sample data” in the app menu restores the original.
+
+Every repository carries the same `studio/` folder, so a change to it needs copying to the other eleven.
+
+The other apps: [Projects](https://terry-resume.github.io/PM-Tool/), [Calendar](https://terry-resume.github.io/Calendar-Scheduler/), [Documents](https://terry-resume.github.io/Document-Repo/), [People](https://terry-resume.github.io/HR-Tool/), [Assistant](https://terry-resume.github.io/Executive-Assistant/), [Job search](https://terry-resume.github.io/Job-Agent/), [Video](https://terry-resume.github.io/Video-Editor/), [Social](https://terry-resume.github.io/Social-Media-Dash/), [Analytics](https://terry-resume.github.io/prism-analytics/), [AI quality](https://terry-resume.github.io/PRD/), [Legal](https://terry-resume.github.io/Legal-Agent/).
 
 ## Run it
 
 ```bash
 npm install
-npm run dev     # http://localhost:5174 — app + API, demo data
+npm run dev
 npm test
+npm run build
 ```
 
-## Deploy (Vercel)
-
-1. Import the repo (Vite; `vercel.json` included).
-2. **Upstash for Redis** (Vercel → Storage → Marketplace). Without it the API runs on in-memory demo storage.
-3. `WRITE_API_KEY`: required for writes. Enter it in Settings → Sync to edit the hosted data yourself.
-4. `ALLOWED_ORIGINS`: the Prism and burn-down URLs, so their browsers can read the API.
-   The PM tool's deployed origin must be included here before its browser can load sprint costs.
-
-## Connect the PM tool
-
-In Throughline, open **Settings → Sprint cost feed** for a project, enter this app's deployed site origin, and optionally enter the matching Finance project name. The PM tool then reads the sprint's cumulative planned and actual spend from the read-only `sprint-cost` endpoint. It does not need a Finance write key.
-
-## API
-
-| Endpoint | Returns |
-|---|---|
-| `GET /api/finance?view=summary[&project=…]` | cash, burn, runway, MTD, YTD, spend by project |
-| `GET /api/finance?view=projection&months=12` | monthly cash projection |
-| `GET /api/finance?view=budget-vs-actual&from=YYYY-MM&to=YYYY-MM&groupBy=category\|project\|month` | variance rows and totals |
-| `GET /api/finance?view=sprint-cost&start=…&end=…[&project=…]` | budget, actual, pace, daily series (used by the burn-down) |
-| `GET /api/finance?view=dataset&name=transactions\|monthly\|budget-vs-actual\|budgets` | flat rows (used by Prism) |
-| `GET /api/data`, `PUT /api/data` | full dataset (writes need `x-api-key`) |
-| `POST /api/data` | append transactions; upsert budgets and sprint windows |
-
-## What I'd do next
-
-- Bank feeds (Plaid) instead of CSV import, the biggest source of stale numbers.
-- Scenario planning: "what if we hire two engineers in March?" as a second projection line.
-- Alerts when projected runway drops below a threshold.
+Run on its own, an app works with its own copy of the sample data. Pushing to `main` publishes the site through GitHub Actions.

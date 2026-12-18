@@ -8,15 +8,15 @@ import { buildSeed } from '../src/lib/seed.js';
 const base = () => ({
   settings: { cashOnHand: 10000, cashAsOf: '2026-06-30' },
   budgets: [
-    { id: 'b1', month: '2026-07', project: 'Mobile App', category: 'Marketing', kind: 'expense', amount: 3100 },
-    { id: 'b2', month: '2026-08', project: 'Mobile App', category: 'Marketing', kind: 'expense', amount: 3100 },
+    { id: 'b1', month: '2026-07', project: 'Ember Coast', category: 'Marketing', kind: 'expense', amount: 3100 },
+    { id: 'b2', month: '2026-08', project: 'Ember Coast', category: 'Marketing', kind: 'expense', amount: 3100 },
     { id: 'b3', month: '2026-09', project: 'Shared', category: 'Legal & Admin', kind: 'expense', amount: 3000 },
     { id: 'b4', month: '2026-10', project: 'Shared', category: 'Legal & Admin', kind: 'expense', amount: 3100 },
   ],
   transactions: [
     { id: 't0', date: '2026-06-30', type: 'expense', project: 'Shared', category: 'Hardware', amount: 999 }, // already in balance
-    { id: 't1', date: '2026-07-10', type: 'expense', project: 'Mobile App', category: 'Marketing', amount: 2000 },
-    { id: 't2', date: '2026-08-05', type: 'expense', project: 'Mobile App', category: 'Marketing', amount: 4000 },
+    { id: 't1', date: '2026-07-10', type: 'expense', project: 'Ember Coast', category: 'Marketing', amount: 2000 },
+    { id: 't2', date: '2026-08-05', type: 'expense', project: 'Ember Coast', category: 'Marketing', amount: 4000 },
     { id: 't3', date: '2026-08-20', type: 'income', project: 'Shared', category: 'Revenue', amount: 1000 },
     { id: 't4', date: '2026-09-15', type: 'expense', project: 'Shared', category: 'Legal & Admin', amount: 3000 },
     { id: 't5', date: '2026-10-03', type: 'expense', project: 'Shared', category: 'Legal & Admin', amount: 500 },
@@ -99,7 +99,7 @@ test('variance status thresholds', () => {
 
 test('budget vs actual totals', () => {
   const { rows, totals } = budgetVsActual(base(), { from: '2026-07', to: '2026-09', groupBy: 'project', asOf: '2026-10-08' });
-  assert.deepEqual(rows.map((r) => [r.key, r.budget, r.actual]), [['Mobile App', 6200, 6000], ['Shared', 3000, 3000]]);
+  assert.deepEqual(rows.map((r) => [r.key, r.budget, r.actual]), [['Ember Coast', 6200, 6000], ['Shared', 3000, 3000]]);
   assert.equal(totals.variance, -200);
 });
 
@@ -143,7 +143,7 @@ test('sprint pace flags overspend mid-sprint even when under the full budget', (
   const d = base();
   // Aug sprint budget 1400; 600 spent by day 3 vs 300 planned to date
   d.transactions = d.transactions.filter((t) => t.id !== 't2');
-  d.transactions.push({ id: 'p', date: '2026-08-02', type: 'expense', project: 'Mobile App', category: 'Marketing', amount: 600 });
+  d.transactions.push({ id: 'p', date: '2026-08-02', type: 'expense', project: 'Ember Coast', category: 'Marketing', amount: 600 });
   const c = sprintCost(d, { start: '2026-08-01', end: '2026-08-14', asOf: '2026-08-03' });
   assert.equal(c.plannedToDate, 300);
   assert.equal(c.status, 'critical');
