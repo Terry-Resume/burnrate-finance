@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Bar, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis, Area, AreaChart, BarChart, Cell } from 'recharts';
+import WhatIf from '../components/WhatIf.jsx';
 import { Card, ChartTooltip, Kpi, Legend, Money, StatusPill, axisProps } from '../components/ui.jsx';
 import {
   addMonths, budgetVsActual, cashPosition, cashProjection, computeSummary, daysInMonth, fmtMoney, monthKey, monthLabel, monthlySeries, todayISO, varianceStatus,
@@ -59,6 +60,8 @@ export default function Overview({ data, project }) {
           }
         />
       </div>
+
+      <WhatIf data={data} />
 
       <div className="grid grid-3" style={{ marginTop: 16 }}>
         <Card className="span-2" title="Monthly spend vs budget" sub={`Last 9 months${project && project !== 'All' ? ` · ${project}` : ' · all projects'} · current month is partial`}>

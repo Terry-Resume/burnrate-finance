@@ -159,3 +159,26 @@ test('current month budget is pro-rated to date in budget vs actual', () => {
   const m = monthlySeries(base(), { from: '2026-10', to: '2026-10', asOf: '2026-10-08' });
   assert.equal(m[0].variance, -300);
 });
+
+// --- What-if runway ---
+import { roleMonthlyCost, scenarioRunway } from '../src/lib/scenario.js';
+
+test('what-if runway matches the plain runway when nothing changes', () => {
+  assert.equal(scenarioRunway({ cash: 88585, netBurn: 5827 }), Math.round((88585 / 5827) * 100) / 100);
+});
+test('a new monthly cost shortens runway, and starting it later shortens it less', () => {
+  const now = scenarioRunway({ cash: 60000, netBurn: 5000, extraMonthly: 5000 });
+  const later = scenarioRunway({ cash: 60000, netBurn: 5000, extraMonthly: 5000, startIn: 3 });
+  assert.equal(now, 6);
+  assert.ok(later > now && later < 12);
+});
+test('a one-time inflow extends runway', () => {
+  assert.equal(scenarioRunway({ cash: 10000, netBurn: 5000, oneOff: 10000, oneOffIn: 1 }), 4);
+});
+test('runway is null when income covers spend', () => {
+  assert.equal(scenarioRunway({ cash: 10000, netBurn: -200 }), null);
+});
+test('a salaried role is costed at the midpoint; revenue share costs no cash', () => {
+  assert.equal(roleMonthlyCost('$95K to $120K'), 8958);
+  assert.equal(roleMonthlyCost('Revenue share, 2% to 3%'), 0);
+});
